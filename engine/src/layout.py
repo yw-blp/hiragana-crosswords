@@ -1,8 +1,8 @@
 """The layout JSON: schema constants, an independent validator, a writer.
 
 `validate_layout` checks every guarantee in docs/layout-schema.md straight from
-the JSON, without using grid.py, so it also catches bugs in the grid. The
-generator runs it on everything it produces.
+the JSON, without using grid.py functions, so it also catches bugs in the grid. 
+The generator runs it on everything it produces.
 """
 
 import datetime
@@ -10,7 +10,7 @@ import json
 import unicodedata
 from collections import Counter, defaultdict, deque
 
-from src.grid import ACROSS, DELTA, DOWN
+from src.grid import ACROSS, DELTA, DOWN, Cell
 from src.kana import invalid_reason
 
 SCHEMA_VERSION = 1
@@ -19,8 +19,6 @@ TOP_LEVEL_KEYS = ("version", "date", "seed", "width", "height", "words")
 WORD_KEYS = ("id", "direction", "row", "col", "length", "answer", "clue")
 DIMENSIONS = ("width", "height")
 DIRECTIONS = (ACROSS, DOWN)
-
-Cell = tuple[int, int]
 
 
 def _is_int(value: object) -> bool:

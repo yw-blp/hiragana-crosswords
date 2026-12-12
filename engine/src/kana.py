@@ -26,7 +26,7 @@ def tokenize(word: str) -> list[str]:
 
 
 def is_valid_char(char: str) -> bool:
-    """Checks if charcter is valid in the first place."""
+    """Checks if character is valid in the first place."""
     return len(char) == 1 and HIRAGANA_FIRST <= ord(char) <= HIRAGANA_LAST
 
 

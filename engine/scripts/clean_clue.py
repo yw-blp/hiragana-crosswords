@@ -42,7 +42,6 @@ CORRECTIONS: dict[str, str] = {
     "fam": "familiar",
     "neg": "negative",
     "neg.": "negative",
-    "sing": "singular",
     "abbr": "abbreviation",
     "vulg": "vulgar",
     "sl": "slang",
@@ -103,7 +102,6 @@ def definition_to_clue(raw_definition: str) -> str | None:
     raw_definition = raw_definition.strip()
     if not raw_definition or raw_definition.startswith("TODO"):
         return None
-    # Step 1 (strip quotation marks at the start and end) is skipped for now.
 
     cleaned_segments: list[str] = []
     for raw_segment in raw_definition.split(","):
