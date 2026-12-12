@@ -46,7 +46,7 @@
   },
   {
     "answer": "あげる",
-    "clue": "to give",
+    "clue": "to give (to someone else)",
     "level": "n5"
   },
   {
@@ -76,7 +76,7 @@
   },
   {
     "answer": "あそこ",
-    "clue": "over there",
+    "clue": "that place over there",
     "level": "n5"
   },
   {
@@ -101,12 +101,12 @@
   },
   {
     "answer": "あちら",
-    "clue": "there",
+    "clue": "that way, over there (polite)",
     "level": "n5"
   },
   {
     "answer": "あっち",
-    "clue": "over there",
+    "clue": "that way, over there (casual)",
     "level": "n5"
   },
   {
@@ -181,12 +181,12 @@
   },
   {
     "answer": "あれ",
-    "clue": "that",
+    "clue": "that (thing over there)",
     "level": "n5"
   },
   {
     "answer": "いい",
-    "clue": "good",
+    "clue": "good (colloquial)",
     "level": "n5"
   },
   {
@@ -361,7 +361,7 @@
   },
   {
     "answer": "うたう",
-    "clue": "to singular",
+    "clue": "to sing",
     "level": "n5"
   },
   {
@@ -406,7 +406,7 @@
   },
   {
     "answer": "ええ",
-    "clue": "yes",
+    "clue": "yes (soft, conversational)",
     "level": "n5"
   },
   {
@@ -431,12 +431,12 @@
   },
   {
     "answer": "おおきい",
-    "clue": "big",
+    "clue": "big (adjective)",
     "level": "n5"
   },
   {
     "answer": "おおきな",
-    "clue": "big",
+    "clue": "big (before a noun)",
     "level": "n5"
   },
   {
@@ -626,7 +626,7 @@
   },
   {
     "answer": "おわる",
-    "clue": "to finish",
+    "clue": "to end, to come to an end",
     "level": "n5"
   },
   {
@@ -766,7 +766,7 @@
   },
   {
     "answer": "かるい",
-    "clue": "light",
+    "clue": "light (not heavy)",
     "level": "n5"
   },
   {
@@ -1071,12 +1071,12 @@
   },
   {
     "answer": "こちら",
-    "clue": "this person or way",
+    "clue": "this way, this person (polite)",
     "level": "n5"
   },
   {
     "answer": "こっち",
-    "clue": "this person or way",
+    "clue": "this way, this person (casual)",
     "level": "n5"
   },
   {
@@ -1096,7 +1096,7 @@
   },
   {
     "answer": "この",
-    "clue": "this",
+    "clue": "this (before a noun)",
     "level": "n5"
   },
   {
@@ -1106,7 +1106,7 @@
   },
   {
     "answer": "これ",
-    "clue": "this",
+    "clue": "this (thing)",
     "level": "n5"
   },
   {
@@ -1121,7 +1121,7 @@
   },
   {
     "answer": "こんな",
-    "clue": "such",
+    "clue": "such, like this",
     "level": "n5"
   },
   {
@@ -1216,7 +1216,7 @@
   },
   {
     "answer": "しかし",
-    "clue": "however",
+    "clue": "however (formal)",
     "level": "n5"
   },
   {
@@ -1236,7 +1236,7 @@
   },
   {
     "answer": "しち",
-    "clue": "seven",
+    "clue": "seven (on reading)",
     "level": "n5"
   },
   {
@@ -1321,7 +1321,7 @@
   },
   {
     "answer": "じびき",
-    "clue": "dictionary",
+    "clue": "dictionary (old-fashioned)",
     "level": "n5"
   },
   {
@@ -1481,12 +1481,12 @@
   },
   {
     "answer": "そちら",
-    "clue": "over there",
+    "clue": "that way, near you (polite)",
     "level": "n5"
   },
   {
     "answer": "そっち",
-    "clue": "over there",
+    "clue": "that way, near you (casual)",
     "level": "n5"
   },
   {
@@ -1496,7 +1496,7 @@
   },
   {
     "answer": "その",
-    "clue": "that",
+    "clue": "that (before a noun)",
     "level": "n5"
   },
   {
@@ -1511,7 +1511,7 @@
   },
   {
     "answer": "それ",
-    "clue": "that",
+    "clue": "that (thing near you)",
     "level": "n5"
   },
   {
@@ -1646,22 +1646,22 @@
   },
   {
     "answer": "ちいさい",
-    "clue": "little",
+    "clue": "little (adjective)",
     "level": "n5"
   },
   {
     "answer": "ちいさな",
-    "clue": "little",
+    "clue": "little (before a noun)",
     "level": "n5"
   },
   {
     "answer": "ちかい",
-    "clue": "near",
+    "clue": "near, close (adjective)",
     "level": "n5"
   },
   {
     "answer": "ちかく",
-    "clue": "near",
+    "clue": "nearby (noun)",
     "level": "n5"
   },
   {
@@ -1996,7 +1996,7 @@
   },
   {
     "answer": "なな",
-    "clue": "seven",
+    "clue": "seven (kun reading)",
     "level": "n5"
   },
   {
@@ -2041,7 +2041,7 @@
   },
   {
     "answer": "なん",
-    "clue": "what",
+    "clue": "what (before counters)",
     "level": "n5"
   },
   {
@@ -2116,7 +2116,7 @@
   },
   {
     "answer": "はい",
-    "clue": "yes",
+    "clue": "yes (polite)",
     "level": "n5"
   },
   {
@@ -2156,7 +2156,7 @@
   },
   {
     "answer": "はじまる",
-    "clue": "to begin",
+    "clue": "to start, to be started",
     "level": "n5"
   },
   {
@@ -2461,7 +2461,7 @@
   },
   {
     "answer": "まいげつ",
-    "clue": "every month",
+    "clue": "every month (formal)",
     "level": "n5"
   },
   {
@@ -2471,12 +2471,12 @@
   },
   {
     "answer": "まいつき",
-    "clue": "every month",
+    "clue": "every month (everyday)",
     "level": "n5"
   },
   {
     "answer": "まいとし",
-    "clue": "every year",
+    "clue": "every year (everyday)",
     "level": "n5"
   },
   {
@@ -2486,7 +2486,7 @@
   },
   {
     "answer": "まいねん",
-    "clue": "every year",
+    "clue": "every year (formal)",
     "level": "n5"
   },
   {
@@ -2636,7 +2636,7 @@
   },
   {
     "answer": "むこう",
-    "clue": "over there",
+    "clue": "the other side, beyond",
     "level": "n5"
   },
   {
@@ -2741,7 +2741,7 @@
   },
   {
     "answer": "やる",
-    "clue": "to do",
+    "clue": "to do (casual), to give (to inferiors)",
     "level": "n5"
   },
   {
@@ -2776,7 +2776,7 @@
   },
   {
     "answer": "ゆく",
-    "clue": "to go",
+    "clue": "to go (literary)",
     "level": "n5"
   },
   {
@@ -2786,7 +2786,7 @@
   },
   {
     "answer": "よい",
-    "clue": "good",
+    "clue": "good (formal)",
     "level": "n5"
   },
   {
@@ -3031,7 +3031,7 @@
   },
   {
     "answer": "あんな",
-    "clue": "such",
+    "clue": "such, like that over there",
     "level": "n4"
   },
   {
@@ -3141,7 +3141,7 @@
   },
   {
     "answer": "うかがう",
-    "clue": "to visit",
+    "clue": "(humble) to visit, to ask",
     "level": "n4"
   },
   {
@@ -3216,7 +3216,7 @@
   },
   {
     "answer": "うん",
-    "clue": "(informal) yes",
+    "clue": "yeah (informal)",
     "level": "n4"
   },
   {
@@ -3346,7 +3346,7 @@
   },
   {
     "answer": "おと",
-    "clue": "sound, note",
+    "clue": "sound, noise",
     "level": "n4"
   },
   {
@@ -3366,7 +3366,7 @@
   },
   {
     "answer": "おどろく",
-    "clue": "to be surprised",
+    "clue": "to be astonished, to be amazed",
     "level": "n4"
   },
   {
@@ -3756,7 +3756,7 @@
   },
   {
     "answer": "くれる",
-    "clue": "to give",
+    "clue": "to give (to me or us)",
     "level": "n4"
   },
   {
@@ -3806,7 +3806,7 @@
   },
   {
     "answer": "けれど",
-    "clue": "however",
+    "clue": "although, but (after a clause)",
     "level": "n4"
   },
   {
@@ -3831,7 +3831,7 @@
   },
   {
     "answer": "けんぶつ",
-    "clue": "sightseeing",
+    "clue": "looking on, sightseeing",
     "level": "n4"
   },
   {
@@ -3971,7 +3971,7 @@
   },
   {
     "answer": "こわす",
-    "clue": "to break",
+    "clue": "to break, to destroy",
     "level": "n4"
   },
   {
@@ -4111,7 +4111,7 @@
   },
   {
     "answer": "しかる",
-    "clue": "a particular",
+    "clue": "to scold",
     "level": "n4"
   },
   {
@@ -4271,7 +4271,7 @@
   },
   {
     "answer": "じてん",
-    "clue": "dictionary",
+    "clue": "dictionary (of words)",
     "level": "n4"
   },
   {
@@ -4406,7 +4406,7 @@
   },
   {
     "answer": "ずいぶん",
-    "clue": "extremely",
+    "clue": "quite, surprisingly",
     "level": "n4"
   },
   {
@@ -4566,7 +4566,7 @@
   },
   {
     "answer": "たずねる",
-    "clue": "to visit",
+    "clue": "to visit, to call on",
     "level": "n4"
   },
   {
@@ -5061,7 +5061,7 @@
   },
   {
     "answer": "はじめる",
-    "clue": "to begin",
+    "clue": "to start (something)",
     "level": "n4"
   },
   {
@@ -5131,7 +5131,7 @@
   },
   {
     "answer": "ひかり",
-    "clue": "light",
+    "clue": "light (ray), radiance",
     "level": "n4"
   },
   {
@@ -5211,7 +5211,7 @@
   },
   {
     "answer": "びっくり",
-    "clue": "to be surprised",
+    "clue": "to be startled (casual)",
     "level": "n4"
   },
   {
@@ -5511,7 +5511,7 @@
   },
   {
     "answer": "もっとも",
-    "clue": "extremely",
+    "clue": "the most",
     "level": "n4"
   },
   {
@@ -5741,7 +5741,7 @@
   },
   {
     "answer": "われる",
-    "clue": "to break",
+    "clue": "to crack, to split, to shatter",
     "level": "n4"
   },
   {
@@ -6426,7 +6426,7 @@
   },
   {
     "answer": "おえる",
-    "clue": "to finish",
+    "clue": "to finish (something)",
     "level": "n3"
   },
   {
@@ -6441,7 +6441,7 @@
   },
   {
     "answer": "おおや",
-    "clue": "rich family, distinguished family",
+    "clue": "landlord, landlady",
     "level": "n3"
   },
   {
@@ -6531,7 +6531,7 @@
   },
   {
     "answer": "おまえ",
-    "clue": "(familiar) you (singular), presence (of a high personage)",
+    "clue": "(familiar) you, presence (of a high personage)",
     "level": "n3"
   },
   {
@@ -6581,7 +6581,7 @@
   },
   {
     "answer": "おん",
-    "clue": "sound, note",
+    "clue": "sound (on reading)",
     "level": "n3"
   },
   {
@@ -6781,7 +6781,7 @@
   },
   {
     "answer": "かたがた",
-    "clue": "persons, this and that, here and there, everywhere",
+    "clue": "ladies and gentlemen, persons",
     "level": "n3"
   },
   {
@@ -6831,7 +6831,7 @@
   },
   {
     "answer": "かね",
-    "clue": "gold, gold general (shogi) (abbreviation)",
+    "clue": "money, metal",
     "level": "n3"
   },
   {
@@ -6846,7 +6846,7 @@
   },
   {
     "answer": "かぶる",
-    "clue": "to suffer",
+    "clue": "to put on (one's head), to be covered with",
     "level": "n3"
   },
   {
@@ -6871,7 +6871,7 @@
   },
   {
     "answer": "から",
-    "clue": "sky",
+    "clue": "empty, hollow",
     "level": "n3"
   },
   {
@@ -6921,7 +6921,7 @@
   },
   {
     "answer": "かんこう",
-    "clue": "sightseeing",
+    "clue": "tourism, sightseeing",
     "level": "n3"
   },
   {
@@ -7051,7 +7051,7 @@
   },
   {
     "answer": "がら",
-    "clue": "hilt (of a sword), haft (of a dagger), handgrip",
+    "clue": "pattern, design",
     "level": "n3"
   },
   {
@@ -7061,7 +7061,7 @@
   },
   {
     "answer": "きおん",
-    "clue": "temperature",
+    "clue": "air temperature",
     "level": "n3"
   },
   {
@@ -7091,7 +7091,7 @@
   },
   {
     "answer": "きじ",
-    "clue": "birthplace",
+    "clue": "cloth, fabric, dough",
     "level": "n3"
   },
   {
@@ -7271,7 +7271,7 @@
   },
   {
     "answer": "きょく",
-    "clue": "court lady, lady in waiting",
+    "clue": "bureau, office, station",
     "level": "n3"
   },
   {
@@ -7421,12 +7421,12 @@
   },
   {
     "answer": "くう",
-    "clue": "(male) (vulgar) to eat",
+    "clue": "(male) (colloquial) to eat",
     "level": "n3"
   },
   {
     "answer": "くさい",
-    "clue": "odour, scent, smell, stench",
+    "clue": "smelly, stinking",
     "level": "n3"
   },
   {
@@ -7856,7 +7856,7 @@
   },
   {
     "answer": "こうふく",
-    "clue": "happiness, blessedness",
+    "clue": "happiness, well-being",
     "level": "n3"
   },
   {
@@ -8015,11 +8015,6 @@
     "level": "n3"
   },
   {
-    "answer": "ころす",
-    "clue": "to kill",
-    "level": "n3"
-  },
-  {
     "answer": "ころぶ",
     "clue": "to fall down, to fall over",
     "level": "n3"
@@ -8146,7 +8141,7 @@
   },
   {
     "answer": "さいわい",
-    "clue": "happiness, blessedness",
+    "clue": "good fortune, fortunately",
     "level": "n3"
   },
   {
@@ -8161,7 +8156,7 @@
   },
   {
     "answer": "さかり",
-    "clue": "helping, serving",
+    "clue": "peak, prime, height",
     "level": "n3"
   },
   {
@@ -8436,7 +8431,7 @@
   },
   {
     "answer": "しな",
-    "clue": "thing, article, goods, dignity, article (goods), counter for meal courses",
+    "clue": "goods, article, thing",
     "level": "n3"
   },
   {
@@ -8915,11 +8910,6 @@
     "level": "n3"
   },
   {
-    "answer": "じさつ",
-    "clue": "suicide",
-    "level": "n3"
-  },
-  {
     "answer": "じじつ",
     "clue": "fact, truth, reality",
     "level": "n3"
@@ -9156,7 +9146,7 @@
   },
   {
     "answer": "すえ",
-    "clue": "the end of, powder",
+    "clue": "the end of, close, tip",
     "level": "n3"
   },
   {
@@ -9331,7 +9321,7 @@
   },
   {
     "answer": "せいぶつ",
-    "clue": "raw food",
+    "clue": "living thing, organism",
     "level": "n3"
   },
   {
@@ -9806,7 +9796,7 @@
   },
   {
     "answer": "たば",
-    "clue": "handbreadth, bundle",
+    "clue": "bundle, bunch",
     "level": "n3"
   },
   {
@@ -9931,7 +9921,7 @@
   },
   {
     "answer": "だけど",
-    "clue": "however",
+    "clue": "but (casual, sentence-initial)",
     "level": "n3"
   },
   {
@@ -10501,7 +10491,7 @@
   },
   {
     "answer": "としつき",
-    "clue": "months and years",
+    "clue": "years, passage of time",
     "level": "n3"
   },
   {
@@ -10871,7 +10861,7 @@
   },
   {
     "answer": "にんき",
-    "clue": "sign of life",
+    "clue": "popularity, public favor",
     "level": "n3"
   },
   {
@@ -11131,12 +11121,12 @@
   },
   {
     "answer": "はったつ",
-    "clue": "development, growth",
+    "clue": "growth, maturation",
     "level": "n3"
   },
   {
     "answer": "はってん",
-    "clue": "development, growth",
+    "clue": "development, expansion",
     "level": "n3"
   },
   {
@@ -11391,7 +11381,7 @@
   },
   {
     "answer": "ひん",
-    "clue": "thing, article, goods, dignity, article (goods), counter for meal courses",
+    "clue": "dignity, elegance, grace",
     "level": "n3"
   },
   {
@@ -11696,7 +11686,7 @@
   },
   {
     "answer": "ほうぼう",
-    "clue": "persons, this and that, here and there, everywhere",
+    "clue": "here and there, everywhere",
     "level": "n3"
   },
   {
@@ -11751,7 +11741,7 @@
   },
   {
     "answer": "ほほ",
-    "clue": "cheek (of face)",
+    "clue": "cheek (literary)",
     "level": "n3"
   },
   {
@@ -12246,7 +12236,7 @@
   },
   {
     "answer": "ゆう",
-    "clue": "to say",
+    "clue": "to say (colloquial)",
     "level": "n3"
   },
   {
@@ -12276,7 +12266,7 @@
   },
   {
     "answer": "ゆうじん",
-    "clue": "friend",
+    "clue": "friend (formal)",
     "level": "n3"
   },
   {
