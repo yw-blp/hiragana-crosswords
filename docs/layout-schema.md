@@ -69,7 +69,7 @@ from them or display them.
   "height": 2,
   "words": [
     {"id": 1, "direction": "across", "row": 0, "col": 0, "length": 2, "answer": "みず", "clue": "water"},
-    {"id": 2, "direction": "down",   "row": 0, "col": 0, "length": 2, "answer": "みせ", "clue": "store"}
+    {"id": 2, "direction": "down", "row": 0, "col": 0, "length": 2, "answer": "みせ", "clue": "shop"}
   ]
 }
 ```
