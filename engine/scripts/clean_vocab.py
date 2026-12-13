@@ -30,7 +30,7 @@ def load_overrides(path: Path) -> tuple[dict[str, str], frozenset[str]]:
         data = json.loads(path.read_text(encoding="utf-8"))
     except json.JSONDecodeError as error:
         raise ValueError(f"{path}: invalid JSON ({error})") from error
-    
+
     if not (isinstance(data, dict) and set(data) == {"clues", "exclude"}):
         raise ValueError(f"{path}: expected an object with the keys: clues, exclude")
 
@@ -41,7 +41,7 @@ def load_overrides(path: Path) -> tuple[dict[str, str], frozenset[str]]:
         raise ValueError(f"{path}: every clue must be a string")
     if not all(isinstance(answer, str) for answer in exclude):
         raise ValueError(f"{path}: every excluded answer must be a string")
-    
+
     clues = {normalize(answer): normalize(clue) for answer, clue in clues.items()}
     exclude = [normalize(answer) for answer in exclude]
     for answer, clue in clues.items():

@@ -1,7 +1,7 @@
 """The layout JSON: schema constants, an independent validator, a writer.
 
 `validate_layout` checks every guarantee in docs/layout-schema.md straight from
-the JSON, without using grid.py functions, so it also catches bugs in the grid. 
+the JSON, without using grid.py functions, so it also catches bugs in the grid.
 The generator runs it on everything it produces.
 """
 

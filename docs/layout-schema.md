@@ -24,7 +24,9 @@ whenever the shape of the JSON changes.
 |-----------|---------|----------------------------------------------|
 | version   | integer | Schema version                               |
 | date      | string  | ISO date (YYYY-MM-DD) the puzzle is for      |
-| seed      | integer | Seed used to generate it given vocab.json    |
+| seed      | integer | Seed the generator used. The same seed       |
+|           |         | reproduces the puzzle only with the same     |
+|           |         | vocabulary and engine version.               |
 | width     | integer | Bounding box width in cells                  |
 | height    | integer | Bounding box height in cells                 |
 | words     | array   | Placed words (see below), sorted by id       |
