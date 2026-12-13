@@ -55,9 +55,7 @@ def test_same_seed_gives_same_layout(index: VocabIndex) -> None:
 
 
 def test_different_seeds_give_different_layouts(index: VocabIndex) -> None:
-    layouts = {
-        dumps(generate(index, date=DATE, seed=seed)) for seed in range(5)
-    }
+    layouts = {dumps(generate(index, date=DATE, seed=seed)) for seed in range(5)}
 
     # Not a hard guarantee in theory, but 5 identical puzzles means the seed
     # is being ignored.

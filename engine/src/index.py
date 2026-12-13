@@ -92,8 +92,9 @@ class VocabIndex:
     def __len__(self) -> int:
         return len(self.entries)
 
-
-    def entry_indices_in_length_range(self, min_length: int, max_length: int) -> list[int]:
+    def entry_indices_in_length_range(
+        self, min_length: int, max_length: int
+    ) -> list[int]:
         """Indices of entries whose answer length is within [min, max]."""
         return [
             entry_index
