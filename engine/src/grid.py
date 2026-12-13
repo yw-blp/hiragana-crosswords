@@ -54,9 +54,9 @@ class GridPreview(NamedTuple):
 
 
 class Grid:
-    def __init__(self, max_height: int, max_width: int) -> None:
-        self.max_height = max_height
+    def __init__(self, max_width: int, max_height: int) -> None:
         self.max_width = max_width
+        self.max_height = max_height
         self._cells: dict[Cell, str] = {}
         # direction (ACROSS, DOWN) -> Cell (row, col) -> index of word in _placed_entries
         self._occupied_by: dict[str, dict[Cell, int]] = {ACROSS: {}, DOWN: {}}
@@ -76,7 +76,7 @@ class Grid:
 
     @property
     def size(self) -> tuple[int, int]:
-        """(height, width) of the bounding box; (0, 0) when empty."""
+        """(width, height) of the bounding box; (0, 0) when empty."""
         if self._bounds is None:
             return (0, 0)
         low_r, low_c, high_r, high_c = self._bounds
