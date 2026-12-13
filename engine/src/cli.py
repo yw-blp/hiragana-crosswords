@@ -33,7 +33,22 @@ def _date(text: str) -> datetime.date:
         raise argparse.ArgumentTypeError(f"not a YYYY-MM-DD date: {text!r}") from None
 
 
-def _load_layout(path: Path) -> dict:
+def _positive_int(text: str) -> int:
+    try:
+        value = int(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"not an integer: {text!r}") from None
+    if value < 1:
+        raise argparse.ArgumentTypeError(f"must be at least 1, got {value}")
+    return value
+
+
+def _or_default(value: int | None, default: int) -> int:
+    """`value or default` would also replace 0; only None means 'not given'."""
+    return default if value is None else value
+
+
+def _load_layout(path: Path) -> object:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
@@ -42,22 +57,32 @@ def _generate(args: argparse.Namespace) -> int:
     seed = args.seed if args.seed is not None else default_seed(date)
     defaults = Config()
     config = Config(
-        max_height=args.height or defaults.max_height,
-        max_width=args.width or defaults.max_width,
-        target_words=args.words or defaults.target_words,
-        min_words=args.min_words or defaults.min_words,
-        max_attempts=args.attempts or defaults.max_attempts,
+        max_height=_or_default(args.height, defaults.max_height),
+        max_width=_or_default(args.width, defaults.max_width),
+        target_words=_or_default(args.words, defaults.target_words),
+        min_words=_or_default(args.min_words, defaults.min_words),
+        max_attempts=_or_default(args.attempts, defaults.max_attempts),
     )
+    if config.min_words > config.target_words:
+        print(
+            f"error: minimum words ({config.min_words}) exceeds target words "
+            f"({config.target_words}); lower --min-words or raise --words",
+            file=sys.stderr,
+        )
+        return 1
+
     try:
         index = VocabIndex(load_vocab(args.vocab))
         layout = generate(index, date=date, seed=seed, config=config)
+        text = dumps(layout)
+        if args.out:
+            # newline="\n": the same bytes on every OS (see .editorconfig)
+            args.out.write_text(text, encoding="utf-8", newline="\n")
     except (OSError, ValueError, GenerationError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
 
-    text = dumps(layout)
     if args.out:
-        args.out.write_text(text, encoding="utf-8")
         print(f"wrote {len(layout['words'])} words to {args.out}", file=sys.stderr)
     else:
         sys.stdout.write(text)
@@ -67,7 +92,11 @@ def _generate(args: argparse.Namespace) -> int:
 
 
 def _show(args: argparse.Namespace) -> int:
-    layout = _load_layout(args.file)
+    try:
+        layout = _load_layout(args.file)
+    except (OSError, ValueError) as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 1
     if problems := validate_layout(layout):
         print("\n".join(problems), file=sys.stderr)
         return 1
@@ -96,11 +125,11 @@ def build_parser() -> argparse.ArgumentParser:
     gen.add_argument("--date", type=_date, help="puzzle date (default: today)")
     gen.add_argument("--seed", type=int, help="default: the date as YYYYMMDD")
     gen.add_argument("--vocab", type=Path, default=DEFAULT_VOCAB)
-    gen.add_argument("--width", type=int, help="maximum width in cells")
-    gen.add_argument("--height", type=int, help="maximum height in cells")
-    gen.add_argument("--words", type=int, help="target number of words")
-    gen.add_argument("--min-words", type=int, help="fewest words to accept")
-    gen.add_argument("--attempts", type=int, help="maximum restarts")
+    gen.add_argument("--width", type=_positive_int, help="maximum width in cells")
+    gen.add_argument("--height", type=_positive_int, help="maximum height in cells")
+    gen.add_argument("--words", type=_positive_int, help="target number of words")
+    gen.add_argument("--min-words", type=_positive_int, help="fewest words to accept")
+    gen.add_argument("--attempts", type=_positive_int, help="maximum restarts")
     gen.add_argument("-o", "--out", type=Path, help="write JSON here, not stdout")
     gen.add_argument("--show", action="store_true", help="print a preview to stderr")
     gen.add_argument("--answers", action="store_true", help="show answers in preview")
