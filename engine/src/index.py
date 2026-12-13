@@ -93,10 +93,10 @@ class VocabIndex:
         return len(self.entries)
 
 
-def entry_indices_in_length_range(self, min: int, max: int) -> list[int]:
-    """Indices of entries whose answer length is within [min, max]."""
-    return [
-        entry_index
-        for entry_index, entry in enumerate(self.entries)
-        if min <= len(entry.answer) <= max
-    ]
+    def entry_indices_in_length_range(self, min_length: int, max_length: int) -> list[int]:
+        """Indices of entries whose answer length is within [min, max]."""
+        return [
+            entry_index
+            for entry_index, entry in enumerate(self.entries)
+            if min_length <= len(entry.answer) <= max_length
+        ]
