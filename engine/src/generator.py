@@ -11,7 +11,7 @@ The search grows a puzzle one entry at a time:
 4. If a branch dead-ends, undo and try the next one.
 
 A search is cut off after `max_nodes` steps; the generator then restarts with
-fresh randomness, and finally falls back to the largest puzzle found. if it is
+fresh randomness, and finally falls back to the largest puzzle found if it is
 big enough. Everything random comes from one `random.Random(seed)`, so the
 same seed, vocabulary and config always give the same puzzle.
 """
@@ -198,7 +198,7 @@ class _Search:
                     continue
                 move_scores[move] = _score_move(entry, preview, area, rng)
 
-        top_moves = heapq.nlargest(limit, move_scores, key=move_scores.get)
+        top_moves = heapq.nlargest(limit, move_scores, lambda move: move_scores[move])
         return top_moves
 
 
@@ -245,8 +245,8 @@ def generate(
     *,
     date: datetime.date,
     seed: int,
-    config: Config = Config(),  # noqa: B008
     # config: frozen dataclass, safe default
+    config: Config = Config(),  # noqa: B008
 ) -> dict:
     """Generate the puzzle for `date`. Deterministic for a given seed."""
     rng = random.Random(seed)
