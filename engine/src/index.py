@@ -3,10 +3,18 @@
 import json
 from dataclasses import dataclass
 from pathlib import Path
+from typing import NamedTuple
 
 from src.kana import invalid_reason, normalize
 
 LEVELS = ("n5", "n4", "n3")
+
+
+class CharOccurrenceLocation(NamedTuple):
+    """Where one occurrence of a char sits in the vocabulary."""
+
+    entry_index: int  # which entry
+    char_index: int  # position within that entry's answer
 
 
 @dataclass(frozen=True, slots=True)
@@ -58,19 +66,22 @@ def load_vocab(path: Path | str) -> list[Entry]:
 class VocabIndex:
     """Entries plus lookups the generator needs.
 
-    `char_location[char]` lists every (entry_index, char_index) where `char` occurs, so
+    `char_occurrence_locations[char]` lists every (entry_index, char_index) where `char` occurs, so
     "which words can cross this cell?" is one dictionary lookup. Everything is
     built in entry order, so iteration order is deterministic.
     """
 
     def __init__(self, entries: list[Entry]) -> None:
         self.entries: tuple[Entry, ...] = tuple(entries)
-        char_location: dict[str, list[tuple[int, int]]] = {}
+        char_occurrence_locations: dict[str, list[CharOccurrenceLocation]] = {}
         for entry_index, entry in enumerate(self.entries):
             for char_index, char in enumerate(entry.answer):
-                char_location.setdefault(char, []).append((entry_index, char_index))
-        self.char_location = {
-            char: tuple(locations) for char, locations in char_location.items()
+                char_occurrence_locations.setdefault(char, []).append(
+                    (entry_index, char_index)
+                )
+        self.char_occurrence_locations = {
+            char: tuple(locations)
+            for char, locations in char_occurrence_locations.items()
         }
         # Two words with the same clue ("blue" for あお and あおい) would be
         # indistinguishable to the player, so the generator avoids pairing them.
@@ -81,9 +92,11 @@ class VocabIndex:
     def __len__(self) -> int:
         return len(self.entries)
 
-    def entry_indices_with_length(self, low: int, high: int) -> list[int]:
-        return [
-            entry_index
-            for entry_index, entry in enumerate(self.entries)
-            if low <= len(entry.answer) <= high
-        ]
+
+def entry_indices_in_length_range(self, min: int, max: int) -> list[int]:
+    """Indices of entries whose answer length is within [min, max]."""
+    return [
+        entry_index
+        for entry_index, entry in enumerate(self.entries)
+        if min <= len(entry.answer) <= max
+    ]

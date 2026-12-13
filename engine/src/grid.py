@@ -49,8 +49,8 @@ class GridPreview(NamedTuple):
     """What the grid would look like after a legal PlacedEntry."""
 
     crossings: int
-    height: int
     width: int
+    height: int
 
 
 class Grid:
@@ -80,7 +80,7 @@ class Grid:
         if self._bounds is None:
             return (0, 0)
         low_r, low_c, high_r, high_c = self._bounds
-        return (high_r - low_r + 1, high_c - low_c + 1)
+        return (high_c - low_c + 1, high_r - low_r + 1)
 
     def char_at(self, cell: Cell) -> str | None:
         return self._cells.get(cell)
@@ -124,7 +124,7 @@ class Grid:
         last_r, last_c = row + (n - 1) * dr, col + (n - 1) * dc
 
         low_r, low_c, high_r, high_c = self._expanded_bounds(row, col, last_r, last_c)
-        height, width = high_r - low_r + 1, high_c - low_c + 1
+        width, height = high_c - low_c + 1, high_r - low_r + 1
         if height > self.max_height or width > self.max_width:
             return None
 
@@ -147,7 +147,7 @@ class Grid:
                 crossings += 1
         if cells and crossings == 0:
             return None
-        return GridPreview(crossings, height, width)
+        return GridPreview(crossings, width, height)
 
     def place(
         self, entry_index: int, answer: str, row: int, col: int, direction: str
