@@ -27,12 +27,13 @@ from src.index import Entry, VocabIndex
 from src.layout import SCHEMA_VERSION, validate_layout
 
 # Candidate scoring. Only the relative sizes matter.
-RARITY_WEIGHT = 2.5  # score gained by an entry with rarity 2.0 (1.0 = average)
+RARITY_WEIGHT = 0.0  # score gained by an entry with rarity 2.0 (1.0 = average)
 MAX_RARITY = 2.0  # cap, so one very rare word can't dominate the score
 IDEAL_LENGTH = 4.6  # answers near this length score best (4 and 5 tie)
 LENGTH_PENALTY = 0.6  # per squared distance from IDEAL_LENGTH
+EXTRA_LENGTH_PENALTY = {2: 1.0}  # flat handicap
 IDEAL_CROSSINGS = 2  # crossings a new word makes with words already placed
-CROSSING_PENALTY = 1.5  # per crossing beyond the first
+CROSSING_PENALTY = 1.5  # per crossing beyond the ideal
 GROWTH_WEIGHT = 0.165  # per cell of bounding-box area added
 SOFT_ASPECT_RATIO = 1.65  # no penalty up to this long-side/short-side ratio
 ASPECT_PENALTY = 8.0  # per squared unit of ratio beyond SOFT_ASPECT_RATIO
@@ -112,6 +113,7 @@ def _score_move(
         - CROSSING_PENALTY * abs(preview.crossings - IDEAL_CROSSINGS)
         - GROWTH_WEIGHT * area_growth
         - LENGTH_PENALTY * (len(entry.answer) - IDEAL_LENGTH) ** 2
+        - EXTRA_LENGTH_PENALTY.get(len(entry.answer), 0.0)
         - ASPECT_PENALTY * max(0.0, aspect_ratio - SOFT_ASPECT_RATIO) ** 2
         + LEVEL_BONUS[entry.level]
         + JITTER * rng.random()
