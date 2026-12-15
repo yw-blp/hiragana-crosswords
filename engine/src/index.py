@@ -66,27 +66,40 @@ def load_vocab(path: Path | str) -> list[Entry]:
 class VocabIndex:
     """Entries plus lookups the generator needs.
 
-    `char_occurrence_locations[char]` lists every (entry_index, char_index) where `char` occurs, so
-    "which words can cross this cell?" is one dictionary lookup. Everything is
-    built in entry order, so iteration order is deterministic.
+    `char_occurrence_locations[char]` lists every (entry_index, char_index) where
+    `char` occurs, so "which words can cross this cell?" is one dictionary lookup.
+    Everything is built in entry order, so iteration order is deterministic.
     """
 
     def __init__(self, entries: list[Entry]) -> None:
         self.entries: tuple[Entry, ...] = tuple(entries)
-        char_occurrence_locations: dict[str, list[CharOccurrenceLocation]] = {}
+        self.char_occurrence_locations: dict[str, list[CharOccurrenceLocation]] = {}
         for entry_index, entry in enumerate(self.entries):
             for char_index, char in enumerate(entry.answer):
-                char_occurrence_locations.setdefault(char, []).append(
-                    (entry_index, char_index)
+                self.char_occurrence_locations.setdefault(char, []).append(
+                    CharOccurrenceLocation(entry_index, char_index)
                 )
-        self.char_occurrence_locations = {
-            char: tuple(locations)
-            for char, locations in char_occurrence_locations.items()
-        }
-        # Two words with the same clue ("blue" for あお and あおい) would be
-        # indistinguishable to the player, so the generator avoids pairing them.
+        # Two words with same clue ("blue" for あお and あおい) would be
+        # indistinguishable to player, so generator avoids pairing them.
         self.clue_keys: tuple[str, ...] = tuple(
             " ".join(entry.clue.casefold().split()) for entry in self.entries
+        )
+        # Frequency of kana appearances across the whole vocabulary. The index
+        # above already has these counts, so no separate Counter is needed.
+        char_frequency = {
+            char: len(locations)
+            for char, locations in self.char_occurrence_locations.items()
+        }
+        frequency_scores = []
+        for entry in self.entries:
+            total = sum(char_frequency[char] for char in entry.answer)
+            frequency_scores.append(total / len(entry.answer))
+        mean_frequency_score = sum(frequency_scores) / len(frequency_scores)
+        # Rarity > 1: made of rarer kana than average entry
+        # Rarity < 1: more common
+        self.rarity_scores: tuple[float, ...] = tuple(
+            mean_frequency_score / frequency_score
+            for frequency_score in frequency_scores
         )
 
     def __len__(self) -> int:
