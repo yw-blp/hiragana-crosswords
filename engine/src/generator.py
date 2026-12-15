@@ -27,9 +27,13 @@ from src.index import Entry, VocabIndex
 from src.layout import SCHEMA_VERSION, validate_layout
 
 # Candidate scoring. Only the relative sizes matter.
-CROSSING_WEIGHT = 2.0  # per crossing beyond the first
-GROWTH_WEIGHT = 0.08  # per cell of bounding-box area added
-LENGTH_WEIGHT = 0.05  # per character: slight preference for longer words
+IDEAL_CROSSINGS = 2  # crossings a new word makes with words already placed
+CROSSING_PENALTY = 1.5  # per crossing beyond the first
+GROWTH_WEIGHT = 0.165  # per cell of bounding-box area added
+SOFT_ASPECT_RATIO = 1.65  # no penalty up to this long-side/short-side ratio
+ASPECT_PENALTY = 8.0  # per squared unit of ratio beyond SOFT_ASPECT_RATIO
+IDEAL_LENGTH = 4.6  # answers near this length score best (4 and 5 tie)
+LENGTH_PENALTY = 0.5  # per squared distance from IDEAL_LENGTH
 JITTER = 1.0  # random.random() * JITTER breaks ties and adds variety
 LEVEL_BONUS = {"n5": 0.6, "n4": 0.3, "n3": 0.0}
 
@@ -49,10 +53,10 @@ class GenerationError(RuntimeError):
 
 @dataclass(frozen=True, slots=True)
 class Config:
-    max_width: int = 24
-    max_height: int = 24
-    target_words: int = 18  # stop as soon as the puzzle has this many words
-    min_words: int = 14  # accept a partial puzzle if it has at least this many
+    max_width: int = 20
+    max_height: int = 12
+    target_words: int = 20  # stop as soon as the puzzle has this many words
+    min_words: int = 16  # accept a partial puzzle if it has at least this many
     seed_min_length: int = 4
     seed_max_length: int = 6
     max_nodes: int = 300  # search steps per attempt
@@ -79,6 +83,11 @@ def _perpendicular(direction: str | None) -> str | None:
     return None
 
 
+def _aspect_ratio(width: int, height: int) -> float:
+    """Long side over short side, so always >= 1."""
+    return max(width, height) / min(width, height)
+
+
 def _score_move(
     entry: Entry, preview: GridPreview, current_area: int, rng: random.Random
 ) -> float:
@@ -89,12 +98,14 @@ def _score_move(
     number from `rng` (the jitter), so calling it once per legal move keeps
     the search deterministic.
     """
-    extra_crossings = preview.crossings - 1  # every move has at least one
+
     area_growth = preview.height * preview.width - current_area
+    aspect_ratio = _aspect_ratio(preview.width, preview.height)
     return (
-        CROSSING_WEIGHT * extra_crossings
+        -CROSSING_PENALTY * abs(preview.crossings - IDEAL_CROSSINGS)
         - GROWTH_WEIGHT * area_growth
-        + LENGTH_WEIGHT * len(entry.answer)
+        - LENGTH_PENALTY * (len(entry.answer) - IDEAL_LENGTH) ** 2
+        - ASPECT_PENALTY * max(0.0, aspect_ratio - SOFT_ASPECT_RATIO) ** 2
         + LEVEL_BONUS[entry.level]
         + JITTER * rng.random()
     )
