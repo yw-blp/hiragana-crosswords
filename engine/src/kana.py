@@ -20,11 +20,6 @@ def normalize(text: str) -> str:
     return unicodedata.normalize("NFC", text)
 
 
-def tokenize(word: str) -> list[str]:
-    """Converts 'word' to a list of characters."""
-    return list(word)
-
-
 def is_valid_char(char: str) -> bool:
     """Checks if character is valid in the first place."""
     return len(char) == 1 and HIRAGANA_FIRST <= ord(char) <= HIRAGANA_LAST
