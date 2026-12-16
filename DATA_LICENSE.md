@@ -1,8 +1,9 @@
 # Data License
 
-The vocabulary data in `engine/data/` (including `raw/`, `overrides.json` and
-`vocab.json`), and puzzle files generated from it, are licensed under
-**Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)**.
+The vocabulary data in `engine/data/` (including `raw/`, `bundles/`, 
+`overrides.json` and `vocab.json`), and puzzle files generated from it, 
+are licensed under **Creative Commons Attribution-ShareAlike 4.0 
+International (CC BY-SA 4.0)**.
 
 - License deed: https://creativecommons.org/licenses/by-sa/4.0/
 - Legal code: https://creativecommons.org/licenses/by-sa/4.0/legalcode
