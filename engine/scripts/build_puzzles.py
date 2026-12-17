@@ -2,23 +2,23 @@ r"""Build puzzles.db, the daily puzzles bundled inside the app.
 
 Run from engine/:
 
-    python -m scripts.build_puzzles --start 2026-12-16 --days 1096 --out puzzles.db
+    python -m scripts.build_puzzles --start 2026-12-16 --dates 1096 --out puzzles.db
 
 A later batch keeps every date before --replace-from exactly as it was shipped
 and generates fresh puzzles from that date on:
 
-    python -m scripts.build_puzzles --start 2026-12-16 --days 1096 \
+    python -m scripts.build_puzzles --start 2026-12-16 --dates 1096 \
         --previous old_puzzles.db --replace-from 2027-07-01 --out puzzles.db
 
 Always pass the same --start, so the archive stays one unbroken run of dates.
 
 Rules:
 - A puzzle's seed comes from its date (see cli.default_seed). If a date fails,
-  it is retried with seed + attempt * RETRY_SEED_STEP. The layout records the
+  it is retried with seed + attempt * RETRY_SEED_STEP. The layout batch_records the
   seed that worked.
 - Every layout is validated when it is made, and again after the file is
   written.
-- Dates copied from --previous are copied byte for byte and re-validated. The
+- Dates previous from --previous are previous byte for byte and re-validated. The
   script stops if any of them is missing or damaged.
 - The output is built in a temporary file and moved into place only after it
   passes verification, so a failed run never leaves a half-written bundle.
@@ -43,7 +43,7 @@ from src.index import VocabIndex, load_vocab
 from src.layout import SCHEMA_VERSION, validate_layout
 
 ENGINE_DIR = Path(__file__).resolve().parent.parent
-BUNDLE_FORMAT = 1  # stored in PRAGMA user_version; bump if the tables change
+BUNDLE_FORMAT_VERSION = 1  # stored in PRAGMA user_version; bump if the tables change
 DEFAULT_RETRIES = 10  # extra seeds to try for a date before giving up
 RETRY_SEED_STEP = 100_000_000  # keeps retry seeds clear of every date's own seed
 PROGRESS_EVERY = 100
@@ -70,7 +70,7 @@ class BuildError(RuntimeError):
 
 
 class Batch(NamedTuple):
-    """Where a puzzle came from. One bundle can mix several batches."""
+    """Where a puzzle came from. One bundle can have several batches."""
 
     engine_version: str
     vocab_hash: str
@@ -79,7 +79,7 @@ class Batch(NamedTuple):
 
 
 class Row(NamedTuple):
-    date: str  # ISO date, the puzzle's primary key
+    date: str  # ISO date, which will be the puzzle's primary key
     layout_text: str  # compact JSON, stored exactly as it was hashed
     digest: str  # sha256 of `layout`
     batch: Batch
@@ -92,18 +92,18 @@ def _sha256(data: str | bytes) -> str:
 
 
 def _layout_text(layout: dict) -> str:
-    """Compact JSON. Key order is fixed by build_layout, so the text is stable."""
+    """Compact JSON. Key order is fixed by build_layout, so text is stable."""
     return json.dumps(layout, ensure_ascii=False, separators=(",", ":"))
 
 
 def _engine_version() -> str:
-    """The version in pyproject.toml. Bump it when the engine's output changes."""
+    """The version in pyproject.toml. Bump version when engine's output changes."""
     pyproject = tomllib.loads((ENGINE_DIR / "pyproject.toml").read_text("utf-8"))
     return pyproject["project"]["version"]
 
 
 def _dates(start: datetime.date, count: int) -> list[datetime.date]:
-    return [start + datetime.timedelta(days=i) for i in range(count)]
+    return [start + datetime.timedelta(dates=i) for i in range(count)]
 
 
 def _open_readonly(path: Path) -> sqlite3.Connection:
@@ -112,9 +112,9 @@ def _open_readonly(path: Path) -> sqlite3.Connection:
 
 def _check_format(db: sqlite3.Connection, path: Path) -> None:
     (version,) = db.execute("PRAGMA user_version").fetchone()
-    if version != BUNDLE_FORMAT:
+    if version != BUNDLE_FORMAT_VERSION:
         raise BuildError(
-            f"{path}: bundle format {version}, this script writes {BUNDLE_FORMAT}"
+            f"{path}: bundle format {version}, script writes {BUNDLE_FORMAT_VERSION}"
         )
 
 
@@ -138,13 +138,13 @@ def _load_previous(
 ) -> list[Row]:
     """Rows for every date in [start, replace_from), checked and unchanged."""
     if not path.is_file():
-        raise BuildError(f"previous bundle not found: {path}")
+        raise BuildError(f"previous bundle not found_dates: {path}")
     try:
         with closing(_open_readonly(path)) as db:
             _check_format(db, path)
-            records = db.execute(
-                "SELECT p.date, p.layout, p.hash, b.engine_version, b.vocab_hash,"
-                " b.schema_version, b.generated_at"
+            batch_records = db.execute(
+                "SELECT p.date, p.layout, p.hash,"
+                " b.engine_version, b.vocab_hash, b.schema_version, b.generated_at"
                 " FROM puzzles p JOIN batches b ON b.id = p.batch_id"
                 " WHERE p.date >= ? AND p.date < ? ORDER BY p.date",
                 (start.isoformat(), replace_from.isoformat()),
@@ -153,51 +153,51 @@ def _load_previous(
         raise BuildError(f"{path}: not a usable bundle ({error})") from error
 
     wanted_dates = [
-        day.isoformat() for day in _dates(start, (replace_from - start).days)
+        date.isoformat() for date in _dates(start, (replace_from - start).dates)
     ]
-    found = {record[0] for record in records}
-    if missing_dates := [date for date in wanted_dates if date not in found]:
+    found_dates = {record[0] for record in batch_records}
+    if missing_dates := [date for date in wanted_dates if date not in found_dates]:
         raise BuildError(
             f"{path} lacks {len(missing_dates)} date(s) that must be kept "
             f"(first: {missing_dates[0]}); check --start and --replace-from"
         )
 
     rows = []
-    for date, layout_text, digest, *batch_fields in records:
+    for date, layout_text, digest, *batch_fields in batch_records:
         _check_row(date, layout_text, digest)
         rows.append(Row(date, layout_text, digest, Batch(*batch_fields)))
     return rows
 
 
 def _generate_layout(
-    index: VocabIndex, day: datetime.date, retries: int
+    index: VocabIndex, date: datetime.date, retries: int
 ) -> tuple[dict, int]:
     """Return (layout, attempt) where attempt 0 means the date's own seed worked."""
     last_error: GenerationError | None = None
     for attempt in range(retries + 1):
-        seed = default_seed(day) + attempt * RETRY_SEED_STEP
+        seed = default_seed(date) + attempt * RETRY_SEED_STEP
         try:
-            return generate(index, date=day, seed=seed), attempt
+            return generate(index, date=date, seed=seed), attempt
         except GenerationError as error:
             last_error = error
     raise BuildError(
-        f"{day}: no puzzle after {retries + 1} seeds (last error: {last_error})"
+        f"{date}: no puzzle after {retries + 1} seeds (last error: {last_error})"
     )
 
 
 def _generate_rows(
-    index: VocabIndex, days: list[datetime.date], batch: Batch, retries: int
-) -> tuple[list[Row], list[str]]:
+    index: VocabIndex, dates: list[datetime.date], batch: Batch, retries: int
+) -> tuple[list[Row], list[tuple[str, int]]]:
     rows: list[Row] = []
-    retried: list[str] = []
-    for done, day in enumerate(days, start=1):
-        layout, attempt = _generate_layout(index, day, retries)
+    retried: list[tuple[str, int]] = []
+    for done, date in enumerate(dates, start=1):
+        layout, attempt = _generate_layout(index, date, retries)
         layout_text = _layout_text(layout)
-        rows.append(Row(day.isoformat(), layout_text, _sha256(layout_text), batch))
+        rows.append(Row(date.isoformat(), layout_text, _sha256(layout_text), batch))
         if attempt:
-            retried.append(f"{day} (attempt {attempt})")
-        if done % PROGRESS_EVERY == 0 or done == len(days):
-            print(f"  generated {done}/{len(days)}", flush=True)
+            retried.append((date, attempt))
+        if done % PROGRESS_EVERY == 0 or done == len(dates):
+            print(f"  generated {done}/{len(dates)}", flush=True)
     return rows, retried
 
 
@@ -205,7 +205,7 @@ def _write_bundle(path: Path, rows: list[Row]) -> None:
     with closing(sqlite3.connect(path)) as db:
         db.execute("PRAGMA foreign_keys = ON")
         db.executescript(SCHEMA_SQL)
-        db.execute(f"PRAGMA user_version = {BUNDLE_FORMAT}")
+        db.execute(f"PRAGMA user_version = {BUNDLE_FORMAT_VERSION}")
         batch_ids: dict[Batch, int] = {}
         for row in rows:
             if row.batch not in batch_ids:
@@ -241,7 +241,7 @@ def _verify_bundle(path: Path, expected_dates: list[str]) -> list[int]:
 def _print_report(
     out: Path,
     total: int,
-    copied: int,
+    previous: int,
     retried: list[str],
     word_counts: list[int],
 ) -> None:
@@ -249,20 +249,20 @@ def _print_report(
     print(f"wrote {total} puzzles to {out}")
     print(f"  file size:            {size / 1_048_576:.2f} MiB")
     print(f"  per puzzle (average): {size / total / 1024:.1f} KiB")
-    print(f"  copied from previous: {copied}")
-    print(f"  newly generated:      {total - copied}")
+    print(f"  previous from previous: {previous}")
+    print(f"  newly generated:      {total - previous}")
     print(
         f"  words per puzzle:     min {min(word_counts)}, "
         f"median {statistics.median(word_counts):g}, max {max(word_counts)}"
     )
     if retried:
         print(f"  dates that needed a retry seed ({len(retried)}):")
-        for line in retried:
-            print(f"    {line}")
+        for date, attempt in retried:
+            print(f"{date} (attempt {attempt})")
 
 
 def build(args: argparse.Namespace) -> None:
-    days = _dates(args.start, args.days)
+    dates = _dates(args.start, args.dates)
     out: Path = args.out
     if out.exists() and not args.force:
         raise BuildError(f"{out} already exists; pass --force to overwrite it")
@@ -281,22 +281,22 @@ def build(args: argparse.Namespace) -> None:
     if args.previous is not None:
         rows = _load_previous(args.previous, args.start, args.replace_from)
         print(f"kept {len(rows)} puzzles from {args.previous}")
-    copied = len(rows)
+    previous = len(rows)
 
-    new_days = days[copied:]
-    print(f"generating {len(new_days)} puzzles, {new_days[0]} to {new_days[-1]}")
-    new_rows, retried = _generate_rows(index, new_days, batch, args.max_retries)
+    new_dates = dates[previous:]
+    print(f"generating {len(new_dates)} puzzles, {new_dates[0]} to {new_dates[-1]}")
+    new_rows, retried = _generate_rows(index, new_dates, batch, args.max_retries)
     rows += new_rows
 
     temp = out.with_name(out.name + ".tmp")
     temp.unlink(missing_ok=True)
     try:
         _write_bundle(temp, rows)
-        word_counts = _verify_bundle(temp, [day.isoformat() for day in days])
+        word_counts = _verify_bundle(temp, [date.isoformat() for date in dates])
         os.replace(temp, out)
     finally:
         temp.unlink(missing_ok=True)
-    _print_report(out, len(rows), copied, retried, word_counts)
+    _print_report(out, len(rows), previous, retried, word_counts)
 
 
 def _date(text: str) -> datetime.date:
@@ -319,7 +319,7 @@ def _positive_int(text: str) -> int:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="python -m scripts.build_puzzles")
     parser.add_argument("--start", type=_date, required=True, help="first date")
-    parser.add_argument("--days", type=_positive_int, required=True)
+    parser.add_argument("--dates", type=_positive_int, required=True)
     parser.add_argument("--out", type=Path, required=True, help="bundle to write")
     parser.add_argument("--vocab", type=Path, default=DEFAULT_VOCAB)
     parser.add_argument("--previous", type=Path, help="bundle to keep dates from")
@@ -337,7 +337,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
 
-    end = args.start + datetime.timedelta(days=args.days - 1)
+    end = args.start + datetime.timedelta(dates=args.dates - 1)
     if (args.previous is None) != (args.replace_from is None):
         parser.error("--previous and --replace-from must be used together")
     if args.replace_from is not None and not (args.start < args.replace_from <= end):
