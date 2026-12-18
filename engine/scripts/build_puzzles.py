@@ -2,23 +2,23 @@ r"""Build puzzles.db, the daily puzzles bundled inside the app.
 
 Run from engine/:
 
-    python -m scripts.build_puzzles --start 2026-12-16 --dates 1096 --out puzzles.db
+    python -m scripts.build_puzzles --start 2026-12-16 --days 1096 --out puzzles.db
 
 A later batch keeps every date before --replace-from exactly as it was shipped
 and generates fresh puzzles from that date on:
 
-    python -m scripts.build_puzzles --start 2026-12-16 --dates 1096 \
+    python -m scripts.build_puzzles --start 2026-12-16 --days 1096 \
         --previous old_puzzles.db --replace-from 2027-07-01 --out puzzles.db
 
 Always pass the same --start, so the archive stays one unbroken run of dates.
 
 Rules:
 - A puzzle's seed comes from its date (see cli.default_seed). If a date fails,
-  it is retried with seed + attempt * RETRY_SEED_STEP. The layout batch_records the
+  it is retried with seed + attempt * RETRY_SEED_STEP. The layout records the
   seed that worked.
 - Every layout is validated when it is made, and again after the file is
   written.
-- Dates previous from --previous are previous byte for byte and re-validated. The
+- Dates kept from --previous are copied byte for byte and re-validated. The
   script stops if any of them is missing or damaged.
 - The output is built in a temporary file and moved into place only after it
   passes verification, so a failed run never leaves a half-written bundle.
@@ -103,7 +103,7 @@ def _engine_version() -> str:
 
 
 def _dates(start: datetime.date, count: int) -> list[datetime.date]:
-    return [start + datetime.timedelta(dates=i) for i in range(count)]
+    return [start + datetime.timedelta(days=i) for i in range(count)]
 
 
 def _open_readonly(path: Path) -> sqlite3.Connection:
@@ -138,7 +138,7 @@ def _load_previous(
 ) -> list[Row]:
     """Rows for every date in [start, replace_from), checked and unchanged."""
     if not path.is_file():
-        raise BuildError(f"previous bundle not found_dates: {path}")
+        raise BuildError(f"previous bundle not found: {path}")
     try:
         with closing(_open_readonly(path)) as db:
             _check_format(db, path)
@@ -153,7 +153,7 @@ def _load_previous(
         raise BuildError(f"{path}: not a usable bundle ({error})") from error
 
     wanted_dates = [
-        date.isoformat() for date in _dates(start, (replace_from - start).dates)
+        date.isoformat() for date in _dates(start, (replace_from - start).days)
     ]
     found_dates = {record[0] for record in batch_records}
     if missing_dates := [date for date in wanted_dates if date not in found_dates]:
@@ -190,14 +190,15 @@ def _generate_rows(
 ) -> tuple[list[Row], list[tuple[str, int]]]:
     rows: list[Row] = []
     retried: list[tuple[str, int]] = []
+    total = len(dates)
     for done, date in enumerate(dates, start=1):
         layout, attempt = _generate_layout(index, date, retries)
         layout_text = _layout_text(layout)
         rows.append(Row(date.isoformat(), layout_text, _sha256(layout_text), batch))
         if attempt:
-            retried.append((date, attempt))
-        if done % PROGRESS_EVERY == 0 or done == len(dates):
-            print(f"  generated {done}/{len(dates)}", flush=True)
+            retried.append((date.isoformat(), attempt))
+        if done % PROGRESS_EVERY == 0 or done == total:
+            print(f"  generated {done}/{total}", flush=True)
     return rows, retried
 
 
@@ -249,7 +250,7 @@ def _print_report(
     print(f"wrote {total} puzzles to {out}")
     print(f"  file size:            {size / 1_048_576:.2f} MiB")
     print(f"  per puzzle (average): {size / total / 1024:.1f} KiB")
-    print(f"  previous from previous: {previous}")
+    print(f"  kept from previous: {previous}")
     print(f"  newly generated:      {total - previous}")
     print(
         f"  words per puzzle:     min {min(word_counts)}, "
@@ -258,11 +259,11 @@ def _print_report(
     if retried:
         print(f"  dates that needed a retry seed ({len(retried)}):")
         for date, attempt in retried:
-            print(f"{date} (attempt {attempt})")
+            print(f"  {date} (attempt {attempt})")
 
 
 def build(args: argparse.Namespace) -> None:
-    dates = _dates(args.start, args.dates)
+    dates = _dates(args.start, args.days)
     out: Path = args.out
     if out.exists() and not args.force:
         raise BuildError(f"{out} already exists; pass --force to overwrite it")
@@ -319,7 +320,7 @@ def _positive_int(text: str) -> int:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="python -m scripts.build_puzzles")
     parser.add_argument("--start", type=_date, required=True, help="first date")
-    parser.add_argument("--dates", type=_positive_int, required=True)
+    parser.add_argument("--days", type=_positive_int, required=True)
     parser.add_argument("--out", type=Path, required=True, help="bundle to write")
     parser.add_argument("--vocab", type=Path, default=DEFAULT_VOCAB)
     parser.add_argument("--previous", type=Path, help="bundle to keep dates from")
@@ -337,7 +338,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
 
-    end = args.start + datetime.timedelta(dates=args.dates - 1)
+    end = args.start + datetime.timedelta(dates=args.days - 1)
     if (args.previous is None) != (args.replace_from is None):
         parser.error("--previous and --replace-from must be used together")
     if args.replace_from is not None and not (args.start < args.replace_from <= end):
