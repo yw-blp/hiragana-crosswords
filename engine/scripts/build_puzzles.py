@@ -243,7 +243,7 @@ def _print_report(
     out: Path,
     total: int,
     previous: int,
-    retried: list[str],
+    retried: list[tuple[str, int]],
     word_counts: list[int],
 ) -> None:
     size = out.stat().st_size
@@ -338,7 +338,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
 
-    end = args.start + datetime.timedelta(dates=args.days - 1)
+    end = args.start + datetime.timedelta(days=args.days - 1)
     if (args.previous is None) != (args.replace_from is None):
         parser.error("--previous and --replace-from must be used together")
     if args.replace_from is not None and not (args.start < args.replace_from <= end):
