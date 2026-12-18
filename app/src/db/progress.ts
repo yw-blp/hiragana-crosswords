@@ -1,8 +1,5 @@
 import * as SQLite from "expo-sqlite";
 
-const PROGRESS_DB_NAME = "progress.db";
-const PROGRESS_SCHEMA_VERSION = 1;
-
 export type ProgressRow = {
   puzzle_date: string;
   status: "in_progress" | "completed";
@@ -11,6 +8,9 @@ export type ProgressRow = {
   completed_at: string | null;
   on_time: 0 | 1 | null;
 };
+
+const PROGRESS_DB_NAME = "progress.db";
+const PROGRESS_SCHEMA_VERSION = 1;
 
 let dbPromise: Promise<SQLite.SQLiteDatabase> | null = null;
 
@@ -21,48 +21,6 @@ export function getProgressDb() {
     throw error;
   });
   return dbPromise;
-}
-
-async function readUserVersion(db: SQLite.SQLiteDatabase) {
-  const versionRow = await db.getFirstAsync<{ user_version: number }>("PRAGMA user_version");
-  return versionRow?.user_version ?? 0;
-}
-
-async function initProgressDb() {
-  const db = await SQLite.openDatabaseAsync(PROGRESS_DB_NAME);
-  await db.execAsync("PRAGMA journal_mode = WAL"); // can't run inside a transaction
-
-  const currentSchemaVersion = await readUserVersion(db);
-  if (currentSchemaVersion < 1) {
-    await db.withTransactionAsync(async () => {
-      await db.execAsync(`
-        CREATE TABLE daily_progress (
-          puzzle_date   TEXT PRIMARY KEY,
-          status        TEXT NOT NULL CHECK (status IN ('in_progress', 'completed')),
-          state         TEXT,
-          updated_at    TEXT NOT NULL,
-          completed_at  TEXT,
-          on_time       INTEGER CHECK (on_time IN (0, 1)),
-          CHECK (
-            (status = 'in_progress' AND state IS NOT NULL
-               AND completed_at IS NULL AND on_time IS NULL)
-            OR
-            (status = 'completed' AND state IS NULL
-               AND completed_at IS NOT NULL AND on_time IS NOT NULL)
-          )
-        );
-        PRAGMA user_version = 1;
-      `);
-    });
-  }
-  // Later: if (currentSchemaVersion < 2) { ...migrate... }
-  const migratedSchemaVersion = await readUserVersion(db);
-  if (migratedSchemaVersion !== PROGRESS_SCHEMA_VERSION) {
-    throw new Error(
-      `progress.db is at schema ${migratedSchemaVersion}, app expects ${PROGRESS_SCHEMA_VERSION}`
-    );
-  }
-  return db;
 }
 
 export async function getProgress(date: string) {
@@ -108,4 +66,46 @@ export async function markCompleted(date: string) {
     now,
     onTime
   );
+}
+
+async function initProgressDb() {
+  const db = await SQLite.openDatabaseAsync(PROGRESS_DB_NAME);
+  await db.execAsync("PRAGMA journal_mode = WAL"); // can't run inside a transaction
+
+  const currentSchemaVersion = await readUserVersion(db);
+  if (currentSchemaVersion < 1) {
+    await db.withTransactionAsync(async () => {
+      await db.execAsync(`
+        CREATE TABLE daily_progress (
+          puzzle_date   TEXT PRIMARY KEY,
+          status        TEXT NOT NULL CHECK (status IN ('in_progress', 'completed')),
+          state         TEXT,
+          updated_at    TEXT NOT NULL,
+          completed_at  TEXT,
+          on_time       INTEGER CHECK (on_time IN (0, 1)),
+          CHECK (
+            (status = 'in_progress' AND state IS NOT NULL
+               AND completed_at IS NULL AND on_time IS NULL)
+            OR
+            (status = 'completed' AND state IS NULL
+               AND completed_at IS NOT NULL AND on_time IS NOT NULL)
+          )
+        );
+        PRAGMA user_version = 1;
+      `);
+    });
+  }
+  // Later: if (currentSchemaVersion < 2) { ...migrate... }
+  const migratedSchemaVersion = await readUserVersion(db);
+  if (migratedSchemaVersion !== PROGRESS_SCHEMA_VERSION) {
+    throw new Error(
+      `progress.db is at schema ${migratedSchemaVersion}, app expects ${PROGRESS_SCHEMA_VERSION}`
+    );
+  }
+  return db;
+}
+
+async function readUserVersion(db: SQLite.SQLiteDatabase) {
+  const versionRow = await db.getFirstAsync<{ user_version: number }>("PRAGMA user_version");
+  return versionRow?.user_version ?? 0;
 }
