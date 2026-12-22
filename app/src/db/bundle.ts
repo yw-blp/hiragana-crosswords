@@ -9,10 +9,10 @@ export const BUNDLE_DB_NAME = `puzzles_v${BUNDLE_VERSION}.db`;
 export const UNSUPPORTED_FORMAT_ERROR = "UnsupportedBundleFormatError";
 
 export async function initBundle(db: SQLiteDatabase) {
-  const currentSchemaVersion = await readUserVersion(db);
-  if (currentSchemaVersion !== SUPPORTED_BUNDLE_FORMAT) {
+  const bundle_format = await readUserVersion(db);
+  if (bundle_format !== SUPPORTED_BUNDLE_FORMAT) {
     throw Object.assign(
-      new Error(`unsupported bundle format: ${currentSchemaVersion}`),
+      new Error(`unsupported bundle format: ${bundle_format}`),
       { name: UNSUPPORTED_FORMAT_ERROR }
     );
   }
