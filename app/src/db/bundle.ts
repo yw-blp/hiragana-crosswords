@@ -2,7 +2,7 @@ import type { SQLiteDatabase } from "expo-sqlite";
 
 import { BUNDLE_VERSION } from "@/db/bundle-version";
 
-const SUPPORTED_BUNDLE_FORMAT = 1; // schema version that supports current bundle_format
+const SUPPORTED_BUNDLE_FORMAT = 1; // must match BUNDLE_FORMAT_VERSION (PRAGMA user_version)
 
 export const BUNDLE_ASSET = require("@/assets/puzzle_bundle.db");
 export const BUNDLE_DB_NAME = `puzzles_v${BUNDLE_VERSION}.db`;

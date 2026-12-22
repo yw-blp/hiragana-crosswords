@@ -73,7 +73,7 @@ export const shortHash = (hash: string) => hash.slice(0, 16);
 
 // Call when opening a puzzle: a changed hash means the saved cells no longer fit
 // Completed rows are kept, as bundle-format.md says
-export async function discardStaleProgress(date: string, hash: string) {
+async function discardStaleProgress(date: string, hash: string) {
   const db = await getProgressDb();
   await db.runAsync(
     "DELETE FROM daily_progress WHERE puzzle_date = ? AND status = 'in_progress' AND puzzle_hash != ?",
@@ -82,7 +82,8 @@ export async function discardStaleProgress(date: string, hash: string) {
   );
 }
 
-export async function getProgress(date: string) {
+export async function getProgress(date: string, hash: string) {
+  await discardStaleProgress(date, hash);
   const db = await getProgressDb();
   return db.getFirstAsync<ProgressRow>(
     "SELECT * FROM daily_progress WHERE puzzle_date = ?",
