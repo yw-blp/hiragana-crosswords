@@ -16,10 +16,12 @@ Rules:
 - A puzzle's seed comes from its date (see cli.default_seed). If a date fails,
   it is retried with seed + attempt * RETRY_SEED_STEP. The layout records the
   seed that worked.
-- Every layout is validated when it is made, and again after the file is
-  written.
-- Dates kept from --previous are copied byte for byte and re-validated. The
-  script stops if any of them is missing or damaged.
+- Every layout on the current schema is validated when it is made, and again
+  after the file is written.
+- Dates kept from --previous are copied byte for byte and checked once after
+  writing. Current-schema rows are re-validated; older schema versions get
+  hash, JSON, date, and version cross-checks. The script stops if any kept
+  date is missing or damaged.
 - The output is built in a temporary file and moved into place only after it
   passes verification, so a failed run never leaves a half-written bundle.
 """
@@ -91,17 +93,6 @@ def _sha256(data: str | bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def _layout_text(layout: dict) -> str:
-    """Compact JSON. Key order is fixed by build_layout, so text is stable."""
-    return json.dumps(layout, ensure_ascii=False, separators=(",", ":"))
-
-
-def _engine_version() -> str:
-    """The version in pyproject.toml. Bump version when engine's output changes."""
-    pyproject = tomllib.loads((ENGINE_DIR / "pyproject.toml").read_text("utf-8"))
-    return pyproject["project"]["version"]
-
-
 def _dates(start: datetime.date, count: int) -> list[datetime.date]:
     return [start + datetime.timedelta(days=i) for i in range(count)]
 
@@ -118,7 +109,7 @@ def _check_format(db: sqlite3.Connection, path: Path) -> None:
         )
 
 
-def _check_row(date: str, layout_text: str, digest: str) -> dict:
+def _check_row(date: str, layout_text: str, digest: str, schema_version: int) -> dict:
     """Return the parsed layout, or raise if the stored row is damaged."""
     if _sha256(layout_text) != digest:
         raise BuildError(f"{date}: stored hash does not match the layout")
@@ -126,17 +117,29 @@ def _check_row(date: str, layout_text: str, digest: str) -> dict:
         layout = json.loads(layout_text)
     except json.JSONDecodeError as error:
         raise BuildError(f"{date}: layout is not valid JSON ({error})") from error
-    if problems := validate_layout(layout):
+    if not isinstance(layout, dict):
+        raise BuildError(f"{date}: layout is not a JSON object")
+    if not (1 <= schema_version <= SCHEMA_VERSION):
+        raise BuildError(
+            f"{date}: unsupported schema version {schema_version!r} "
+            f"(engine supports 1..{SCHEMA_VERSION})"
+        )
+    if layout.get("date") != date:
+        raise BuildError(f"{date}: the layout inside is for {layout.get('date')!r}")
+    if layout.get("version") != schema_version:
+        raise BuildError(
+            f"{date}: layout version {layout.get('version')!r} does not match "
+            f"batch schema_version {schema_version}"
+        )
+    if schema_version == SCHEMA_VERSION and (problems := validate_layout(layout)):
         raise BuildError(f"{date}: invalid layout: " + "; ".join(problems))
-    if layout["date"] != date:
-        raise BuildError(f"{date}: the layout inside is for {layout['date']}")
     return layout
 
 
 def _load_previous(
     path: Path, start: datetime.date, replace_from: datetime.date
 ) -> list[Row]:
-    """Rows for every date in [start, replace_from), checked and unchanged."""
+    """Rows for every date in [start, replace_from), unchanged."""
     if not path.is_file():
         raise BuildError(f"previous bundle not found: {path}")
     try:
@@ -152,21 +155,19 @@ def _load_previous(
     except sqlite3.DatabaseError as error:
         raise BuildError(f"{path}: not a usable bundle ({error})") from error
 
-    wanted_dates = [
+    wanted_dates = {
         date.isoformat() for date in _dates(start, (replace_from - start).days)
-    ]
-    found_dates = {record[0] for record in batch_records}
-    if missing_dates := [date for date in wanted_dates if date not in found_dates]:
+    }
+    if missing_dates := sorted(wanted_dates - {r[0] for r in batch_records}):
         raise BuildError(
             f"{path} lacks {len(missing_dates)} date(s) that must be kept "
             f"(first: {missing_dates[0]}); check --start and --replace-from"
         )
 
-    rows = []
-    for date, layout_text, digest, *batch_fields in batch_records:
-        _check_row(date, layout_text, digest)
-        rows.append(Row(date, layout_text, digest, Batch(*batch_fields)))
-    return rows
+    return [
+        Row(date, layout_text, digest, Batch(*batch_fields))
+        for date, layout_text, digest, *batch_fields in batch_records
+    ]
 
 
 def _generate_layout(
@@ -193,7 +194,7 @@ def _generate_rows(
     total = len(dates)
     for done, date in enumerate(dates, start=1):
         layout, attempt = _generate_layout(index, date, retries)
-        layout_text = _layout_text(layout)
+        layout_text = json.dumps(layout, ensure_ascii=False, separators=(",", ":"))
         rows.append(Row(date.isoformat(), layout_text, _sha256(layout_text), batch))
         if attempt:
             retried.append((date.isoformat(), attempt))
@@ -207,36 +208,44 @@ def _write_bundle(path: Path, rows: list[Row]) -> None:
         db.execute("PRAGMA foreign_keys = ON")
         db.executescript(SCHEMA_SQL)
         db.execute(f"PRAGMA user_version = {BUNDLE_FORMAT_VERSION}")
-        batch_ids: dict[Batch, int] = {}
-        for row in rows:
-            if row.batch not in batch_ids:
-                batch_ids[row.batch] = len(batch_ids) + 1
-                db.execute(
-                    "INSERT INTO batches (id, engine_version, vocab_hash,"
-                    " schema_version, generated_at) VALUES (?, ?, ?, ?, ?)",
-                    (batch_ids[row.batch], *row.batch),
-                )
-            db.execute(
-                "INSERT INTO puzzles (date, layout, hash, batch_id)"
-                " VALUES (?, ?, ?, ?)",
-                (row.date, row.layout_text, row.digest, batch_ids[row.batch]),
+        batch_ids = {
+            batch: batch_id
+            for batch_id, batch in enumerate(
+                dict.fromkeys(row.batch for row in rows), start=1
             )
+        }
+        db.executemany(
+            "INSERT INTO batches (id, engine_version, vocab_hash,"
+            " schema_version, generated_at) VALUES (?, ?, ?, ?, ?)",
+            [(batch_id, *batch) for batch, batch_id in batch_ids.items()],
+        )
+        db.executemany(
+            "INSERT INTO puzzles (date, layout, hash, batch_id) VALUES (?, ?, ?, ?)",
+            [
+                (row.date, row.layout_text, row.digest, batch_ids[row.batch])
+                for row in rows
+            ],
+        )
         db.commit()
 
 
 def _verify_bundle(path: Path, expected_dates: list[str]) -> list[int]:
-    """Re-read the finished file and check every puzzle. Returns word counts."""
+    """Re-read the bundle and check every row. Returns current-schema word counts."""
     with closing(_open_readonly(path)) as db:
         _check_format(db, path)
         stored_rows = db.execute(
-            "SELECT date, layout, hash FROM puzzles ORDER BY date"
+            "SELECT p.date, p.layout, p.hash, b.schema_version"
+            " FROM puzzles p JOIN batches b ON b.id = p.batch_id"
+            " ORDER BY p.date"
         ).fetchall()
-    if [date for date, _, _ in stored_rows] != expected_dates:
+    if [date for date, _, _, _ in stored_rows] != expected_dates:
         raise BuildError("verification failed: the stored dates are not the plan")
-    return [
-        len(_check_row(date, layout_text, digest)["words"])
-        for date, layout_text, digest in stored_rows
-    ]
+    word_counts: list[int] = []
+    for date, layout_text, digest, schema_version in stored_rows:
+        layout = _check_row(date, layout_text, digest, schema_version)
+        if schema_version == SCHEMA_VERSION:
+            word_counts.append(len(layout["words"]))
+    return word_counts
 
 
 def _print_report(
@@ -253,7 +262,7 @@ def _print_report(
     print(f"  kept from previous: {previous}")
     print(f"  newly generated:      {total - previous}")
     print(
-        f"  words per puzzle:     min {min(word_counts)}, "
+        f"  words per puzzle (v{SCHEMA_VERSION}): min {min(word_counts)}, "
         f"median {statistics.median(word_counts):g}, max {max(word_counts)}"
     )
     if retried:
@@ -271,8 +280,9 @@ def build(args: argparse.Namespace) -> None:
         raise BuildError(f"folder does not exist: {out.resolve().parent}")
 
     index = VocabIndex(load_vocab(args.vocab))
+    pyproject = tomllib.loads((ENGINE_DIR / "pyproject.toml").read_text("utf-8"))
     batch = Batch(
-        _engine_version(),
+        pyproject["project"]["version"],
         _sha256(args.vocab.read_bytes()),
         SCHEMA_VERSION,
         datetime.datetime.now(datetime.UTC).isoformat(timespec="seconds"),
