@@ -22,7 +22,7 @@ npm run sync-bundle -- 1
 npx expo start
 ```
 `sync-bundle` copies `engine/data/bundles/puzzles_vN.db` to
-`app/assets/puzzle_bundle_vN.db` and writes `app/src/db/bundle-version.ts`. Both
+`app/assets/puzzle_bundle.db` and writes `app/src/db/bundle-version.ts`. Both
 generated files are committed, because EAS builds from git. See
 `docs/bundle-format.md` for how the app uses the bundle.
 
