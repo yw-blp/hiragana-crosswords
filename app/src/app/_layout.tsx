@@ -16,8 +16,8 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
   }
   return (
     <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-        <Text>Couldn't load the puzzles ({error.message})</Text>
-        <Button title="Retry" onPress={retry} />
+        <Text>Something went wrong ({error.message})</Text>
+        <Text>Please restart the app and try again.</Text>
     </View>
   );
 }
